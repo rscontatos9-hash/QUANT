@@ -1,39 +1,31 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bilingual Chat & Translator - Conversação Multilíngue</title>
+    <title>Bilingual AI Chat & Translator</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome para ícones modernos -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                        }
                     }
                 }
             }
         }
     </script>
     <style>
-        /* Estilização customizada da barra de rolagem e animações */
+        /* Barra de rolagem estilizada */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -42,486 +34,807 @@
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: rgba(148, 163, 184, 0.5);
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: rgba(100, 116, 139, 0.8);
         }
-        
-        @keyframes pulse-ring {
-            0% { transform: scale(0.8); opacity: 0.8; }
-            100% { transform: scale(1.6); opacity: 0; }
+
+        /* Animação de pulso do microfone */
+        @keyframes mic-ripple {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            100% { transform: scale(1.65); opacity: 0; }
         }
-        .recording-pulse::before {
+        .mic-recording::before {
             content: '';
             position: absolute;
             inset: -4px;
-            border-radius: 9999px;
+            border-radius: 1rem;
             background-color: #ef4444;
-            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            animation: mic-ripple 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
             z-index: 0;
         }
 
-        @keyframes sound-wave {
+        /* Barras animadas de áudio reproduzindo */
+        @keyframes eq-bar {
             0%, 100% { height: 4px; }
             50% { height: 14px; }
         }
-        .speaking-bar {
-            animation: sound-wave 0.6s ease-in-out infinite;
+        .eq-animate span {
+            display: inline-block;
+            width: 2.5px;
+            background-color: currentColor;
+            border-radius: 999px;
+            animation: eq-bar 0.55s ease-in-out infinite;
         }
-        .speaking-bar:nth-child(2) { animation-delay: 0.15s; }
-        .speaking-bar:nth-child(3) { animation-delay: 0.3s; }
+        .eq-animate span:nth-child(1) { animation-delay: 0s; height: 8px; }
+        .eq-animate span:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+        .eq-animate span:nth-child(3) { animation-delay: 0.3s; height: 6px; }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg-animate {
+            animation: fadeSlideUp 0.25s ease-out forwards;
+        }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 h-[100dvh] flex flex-col overflow-hidden select-none sm:select-auto">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 h-[100dvh] flex flex-col overflow-hidden transition-colors duration-200">
 
-    <!-- Notificação Toast Customizada (Substitui alert()) -->
+    <!-- Container de Notificações Toast -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
-    <!-- Cabeçalho Principal -->
-    <header class="bg-white border-b border-slate-200 shadow-sm z-20 shrink-0">
-        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+    <!-- =====================================================================
+         CABEÇALHO PRINCIPAL
+    ====================================================================== -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm z-20 shrink-0">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5">
+            <!-- Linha 1: Logo, Seletor de Modo e Ações -->
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <!-- Logo & Título -->
+                <!-- Marca -->
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
                         <i class="fa-solid fa-language text-lg sm:text-xl"></i>
                     </div>
                     <div>
-                        <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">Bilingual Chat</h1>
-                        <p class="text-[11px] sm:text-xs text-slate-500 font-medium">Intérprete & Tutor IA em Tempo Real</p>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight">Bilingual AI Chat</h1>
+                            <span id="engine-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                                IA Ativa
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Conversação & Tradução Simultânea</p>
                     </div>
                 </div>
 
-                <!-- Seletor de Modo (Intérprete vs Tutor IA) -->
-                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 order-3 sm:order-2 w-full sm:w-auto justify-center">
-                    <button id="mode-interpreter" onclick="setAppMode('interpreter')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-sm">
-                        <i class="fa-solid fa-people-arrows"></i>
-                        <span>Intérprete (2 Pessoas)</span>
-                    </button>
-                    <button id="mode-tutor" onclick="setAppMode('tutor')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+                <!-- Seletor de Modo -->
+                <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 order-3 sm:order-2 w-full sm:w-auto">
+                    <button id="btn-mode-tutor" onclick="setAppMode('tutor')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
                         <i class="fa-solid fa-robot"></i>
                         <span>Tutor IA Bilíngue</span>
                     </button>
+                    <button id="btn-mode-interpreter" onclick="setAppMode('interpreter')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        <i class="fa-solid fa-people-arrows"></i>
+                        <span>Intérprete (2 Pessoas)</span>
+                    </button>
                 </div>
 
-                <!-- Ações Rápidas (Áudio Settings & Limpar) -->
-                <div class="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
-                    <button onclick="toggleAudioDrawer()" id="btn-audio-settings" title="Configurações de Voz e Velocidade" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border border-slate-200">
-                        <i class="fa-solid fa-sliders text-indigo-600"></i>
-                        <span id="header-speed-badge" class="font-bold text-indigo-700">1.0x</span>
+                <!-- Botões de Ação do Topo -->
+                <div class="flex items-center gap-1.5 order-2 sm:order-3">
+                    <!-- Botão Auto-Play Rápido -->
+                    <button id="btn-quick-autoplay" onclick="toggleAutoPlay()" title="Reprodução Automática de Áudio" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300">
+                        <i id="icon-quick-autoplay" class="fa-solid fa-volume-high"></i>
+                        <span class="hidden md:inline">Auto-Voz</span>
                     </button>
-                    <button onclick="clearChat()" title="Limpar Conversa" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition border border-slate-200">
-                        <i class="fa-solid fa-trash-can"></i>
+
+                    <!-- Botão Tema Claro/Escuro -->
+                    <button onclick="toggleDarkMode()" title="Alternar Tema" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition">
+                        <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+                    </button>
+
+                    <!-- Botão Exportar -->
+                    <button onclick="exportConversation()" title="Exportar Conversa (.txt)" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition">
+                        <i class="fa-solid fa-download text-sm"></i>
+                    </button>
+
+                    <!-- Botão Configurações -->
+                    <button onclick="openSettingsModal()" title="Configurações da IA, Voz e Tom" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-gear text-indigo-600 dark:text-indigo-400"></i>
+                        <span class="hidden sm:inline">Opções</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Barra de Seleção de Idiomas Bidirecional -->
-            <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                <!-- Idioma A (Você / Pessoa 1) -->
-                <div class="flex-1 min-w-0">
-                    <label class="block text-[10px] uppercase tracking-wider font-bold text-indigo-600 mb-0.5 truncate" id="label-lang-a">
-                        Idioma A (Você / Pessoa 1)
-                    </label>
-                    <div class="relative">
-                        <select id="select-lang-a" onchange="handleLanguageChange()" class="w-full appearance-none bg-indigo-50/70 hover:bg-indigo-50 border border-indigo-200 text-slate-800 font-semibold text-xs sm:text-sm rounded-xl py-2 pl-3 pr-8 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer truncate">
-                            <!-- Populado via JS -->
-                        </select>
-                        <i class="fa-solid fa-chevron-down text-indigo-500 text-xs absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <!-- Linha 2: Barra de Seleção de Idiomas + Controle Rápido de Velocidade -->
+            <div class="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2">
+                <!-- Seletor de Idiomas Bidirecional -->
+                <div class="flex items-center gap-2 flex-1">
+                    <!-- Idioma A -->
+                    <div class="flex-1 min-w-0">
+                        <div class="relative">
+                            <select id="select-lang-a" onchange="handleLanguageChange()" aria-label="Idioma A" class="w-full appearance-none bg-indigo-50/80 dark:bg-indigo-950/50 hover:bg-indigo-100/70 dark:hover:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm rounded-xl py-2 pl-3 pr-8 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer truncate">
+                            </select>
+                            <i class="fa-solid fa-chevron-down text-indigo-500 text-xs absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Botão Inverter Idiomas -->
+                    <button onclick="swapLanguages()" title="Inverter Idiomas (⇄)" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-slate-600 dark:text-slate-300 hover:text-indigo-600 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition-transform active:rotate-180 shrink-0">
+                        <i class="fa-solid fa-right-left text-xs"></i>
+                    </button>
+
+                    <!-- Idioma B -->
+                    <div class="flex-1 min-w-0">
+                        <div class="relative">
+                            <select id="select-lang-b" onchange="handleLanguageChange()" aria-label="Idioma B" class="w-full appearance-none bg-emerald-50/80 dark:bg-emerald-950/50 hover:bg-emerald-100/70 dark:hover:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm rounded-xl py-2 pl-3 pr-8 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition cursor-pointer truncate">
+                            </select>
+                            <i class="fa-solid fa-chevron-down text-emerald-500 text-xs absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Botão Inverter Idiomas -->
-                <button onclick="swapLanguages()" title="Inverter Idiomas" class="mt-4 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-600 border border-slate-200 flex items-center justify-center transition-transform active:rotate-180 shrink-0 shadow-sm">
-                    <i class="fa-solid fa-right-left text-sm"></i>
-                </button>
-
-                <!-- Idioma B (Parceiro / IA) -->
-                <div class="flex-1 min-w-0">
-                    <label class="block text-[10px] uppercase tracking-wider font-bold text-emerald-600 mb-0.5 truncate" id="label-lang-b">
-                        Idioma B (Pessoa 2 / Destino)
-                    </label>
-                    <div class="relative">
-                        <select id="select-lang-b" onchange="handleLanguageChange()" class="w-full appearance-none bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200 text-slate-800 font-semibold text-xs sm:text-sm rounded-xl py-2 pl-3 pr-8 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition cursor-pointer truncate">
-                            <!-- Populado via JS -->
-                        </select>
-                        <i class="fa-solid fa-chevron-down text-emerald-500 text-xs absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <!-- Barra Rápida de Velocidade de Áudio (Sempre Acessível) -->
+                <div class="flex items-center justify-between sm:justify-end gap-1.5 bg-slate-50 dark:bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shrink-0">
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 mr-1">
+                        <i class="fa-solid fa-gauge-high text-indigo-500"></i>
+                        <span class="hidden lg:inline">Velocidade:</span>
+                    </span>
+                    <div class="flex items-center gap-1" id="speed-pills">
+                        <button type="button" onclick="setSpeechRate(0.5)" data-rate="0.5" class="speed-pill px-2 py-0.5 rounded-lg text-[11px] font-bold transition">0.5x</button>
+                        <button type="button" onclick="setSpeechRate(0.75)" data-rate="0.75" class="speed-pill px-2 py-0.5 rounded-lg text-[11px] font-bold transition">0.75x</button>
+                        <button type="button" onclick="setSpeechRate(1)" data-rate="1" class="speed-pill px-2 py-0.5 rounded-lg text-[11px] font-bold transition">1.0x</button>
+                        <button type="button" onclick="setSpeechRate(1.25)" data-rate="1.25" class="speed-pill px-2 py-0.5 rounded-lg text-[11px] font-bold transition">1.25x</button>
+                        <button type="button" onclick="setSpeechRate(1.5)" data-rate="1.5" class="speed-pill px-2 py-0.5 rounded-lg text-[11px] font-bold transition">1.5x</button>
                     </div>
-                </div>
-            </div>
-
-            <!-- Painel Expansível de Controles de Áudio (Velocidade & Auto-Play) -->
-            <div id="audio-drawer" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 bg-slate-50/90 rounded-xl p-3 transition-all">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <!-- Controle de Velocidade -->
-                    <div class="flex-1">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <i class="fa-solid fa-gauge-high text-indigo-600"></i> Velocidade da Fala (Áudio)
-                            </span>
-                            <span id="speed-display" class="text-xs font-extrabold text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-md">1.0x (Normal)</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <input type="range" id="speech-rate-slider" min="0.5" max="1.75" step="0.25" value="1.0" oninput="updateSpeechRate(this.value)" class="w-full accent-indigo-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg">
-                        </div>
-                        <div class="flex justify-between gap-1 mt-1.5">
-                            <button onclick="updateSpeechRate(0.5)" class="speed-preset flex-1 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-slate-600" data-rate="0.5">0.5x</button>
-                            <button onclick="updateSpeechRate(0.75)" class="speed-preset flex-1 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-slate-600" data-rate="0.75">0.75x</button>
-                            <button onclick="updateSpeechRate(1.0)" class="speed-preset flex-1 py-1 text-[11px] font-semibold rounded-lg border border-indigo-500 bg-indigo-50 text-indigo-700" data-rate="1.0">1.0x</button>
-                            <button onclick="updateSpeechRate(1.25)" class="speed-preset flex-1 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-slate-600" data-rate="1.25">1.25x</button>
-                            <button onclick="updateSpeechRate(1.5)" class="speed-preset flex-1 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-slate-600" data-rate="1.5">1.5x</button>
-                        </div>
-                    </div>
-
-                    <!-- Auto-Play Toggle -->
-                    <div class="sm:border-l sm:border-slate-200 sm:pl-4 flex items-center justify-between sm:flex-col sm:items-end sm:justify-center gap-2">
-                        <label class="flex items-center gap-2 cursor-pointer">
-                            <span class="text-xs font-semibold text-slate-700">Ouvir tradução automaticamente</span>
-                            <input type="checkbox" id="autoplay-toggle" checked class="sr-only peer">
-                            <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 relative"></div>
-                        </label>
-                        <button onclick="stopSpeaking()" class="text-xs text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-rose-50">
-                            <i class="fa-solid fa-stop"></i> Parar Áudio
-                        </button>
-                    </div>
+                    <button type="button" onclick="stopSpeaking()" title="Parar Áudio Atual" class="ml-1 w-6 h-6 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 hover:bg-rose-200 flex items-center justify-center text-[10px] transition">
+                        <i class="fa-solid fa-stop"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Banner Informativo do Modo Atual -->
-    <div id="mode-banner" class="bg-indigo-600 text-white text-xs py-1.5 px-4 text-center font-medium shadow-inner shrink-0 transition-colors">
-        <i class="fa-solid fa-circle-info mr-1"></i>
-        <span id="mode-banner-text">Modo Intérprete: Escolha quem está falando abaixo. Cada mensagem gera um balão original e outro traduzido.</span>
+    <!-- Faixa de Status do Modo e Tom -->
+    <div id="mode-subbar" class="bg-indigo-600 dark:bg-indigo-900 text-white text-[11px] sm:text-xs py-1.5 px-4 flex items-center justify-between gap-2 shrink-0">
+        <div class="max-w-5xl mx-auto w-full flex items-center justify-between gap-2">
+            <span id="mode-description" class="truncate font-medium">
+                <i class="fa-solid fa-sparkles mr-1"></i> Tutor IA: Fale em Português ou Inglês. A IA responde no outro idioma com tradução pareada.
+            </span>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="tone-badge" class="bg-white/20 px-2 py-0.5 rounded-md font-semibold text-[10px] hidden sm:inline">Tom: Natural</span>
+                <button onclick="confirmClearChat()" class="hover:underline text-white/90 hover:text-white font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i> Limpar
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- Área Principal do Chat (Rolável) -->
+    <!-- =====================================================================
+         ÁREA PRINCIPAL DO CHAT
+    ====================================================================== -->
     <main id="chat-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-5 max-w-5xl w-full mx-auto scroll-smooth">
-        <!-- Estado Inicial / Boas-vindas -->
-        <div id="empty-state" class="flex flex-col items-center justify-center h-full text-center max-w-md mx-auto py-8">
-            <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mb-4 shadow-sm">
+        <!-- Tela Inicial / Exemplos Rápidos -->
+        <div id="empty-state" class="flex flex-col items-center justify-center min-h-full text-center max-w-xl mx-auto py-6">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-500/15 to-emerald-500/15 border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl mb-4 shadow-sm">
                 <i class="fa-solid fa-comments"></i>
             </div>
-            <h2 class="text-lg font-bold text-slate-800 mb-1">Inicie uma Conversa Bilíngue</h2>
-            <p class="text-sm text-slate-500 mb-5 leading-relaxed">
-                Fale ou digite no seu idioma. A mensagem será traduzida instantaneamente com pronúncia em áudio ajustável.
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mb-1.5">Conversação Bilíngue Inteligente</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                Fale ou digite em qualquer um dos idiomas selecionados. Cada mensagem gera um <strong>balão duplo</strong> com o texto original, a tradução contextual e áudio com velocidade ajustável.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full text-left">
-                <button onclick="sendQuickExample('Olá! Tudo bem? Como posso chegar até a estação central?', 'A')" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-sm transition text-xs">
-                    <span class="font-bold text-indigo-600 block mb-0.5">Exemplo Pessoa A (PT → EN)</span>
-                    <span class="text-slate-600">"Olá! Como chegar até a estação central?"</span>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
+                <button onclick="sendSampleMessage('Olá! Gostaria de pedir um café com leite e um pão de queijo, por favor.', 'A')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 hover:shadow-md transition group">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase">Testar em Português</span>
+                        <i class="fa-solid fa-arrow-right text-xs text-slate-300 group-hover:text-indigo-500 transition"></i>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium">"Olá! Gostaria de pedir um café com leite e um pão de queijo..."</p>
                 </button>
-                <button onclick="sendQuickExample('Hello! Just take the blue line and get off at the third stop.', 'B')" class="p-3 rounded-xl bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-sm transition text-xs">
-                    <span class="font-bold text-emerald-600 block mb-0.5">Exemplo Pessoa B (EN → PT)</span>
-                    <span class="text-slate-600">"Just take the blue line and get off at..."</span>
+
+                <button onclick="sendSampleMessage('Hi! Could you recommend a good local restaurant around here?', 'B')" class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-md transition group">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 uppercase">Testar em Inglês</span>
+                        <i class="fa-solid fa-arrow-right text-xs text-slate-300 group-hover:text-emerald-500 transition"></i>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 font-medium">"Hi! Could you recommend a good local restaurant around here?"</p>
                 </button>
             </div>
         </div>
     </main>
 
-    <!-- Indicador de Carregamento / Digitando -->
-    <div id="loading-indicator" class="hidden max-w-5xl w-full mx-auto px-4 pb-2 shrink-0">
-        <div class="inline-flex items-center gap-2 bg-white border border-slate-200 px-3.5 py-2 rounded-2xl shadow-sm text-xs font-medium text-slate-600">
+    <!-- Indicador de Processamento -->
+    <div id="loading-bar" class="hidden max-w-5xl w-full mx-auto px-4 pb-2 shrink-0">
+        <div class="inline-flex items-center gap-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2 rounded-2xl shadow-sm text-xs font-semibold text-slate-600 dark:text-slate-300">
             <div class="flex gap-1">
-                <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce"></span>
-                <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
-                <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
+                <span class="w-1.5 h-1.5 bg-indigo-600 rounded-full animate-bounce"></span>
+                <span class="w-1.5 h-1.5 bg-violet-600 rounded-full animate-bounce" style="animation-delay: 0.15s"></span>
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
             </div>
-            <span id="loading-text">Traduzindo com inteligência contextual...</span>
+            <span id="loading-label">Traduzindo e formulando resposta...</span>
         </div>
     </div>
 
-    <!-- Rodapé de Entrada (Controles de Turno, Microfone e Texto) -->
-    <footer class="bg-white border-t border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.03)]">
-        <div class="max-w-5xl mx-auto">
+    <!-- =====================================================================
+         RODAPÉ DE ENTRADA BIDIRECIONAL (MICROFONES DUPLOS + TEXTO)
+    ====================================================================== -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-2.5 sm:py-3 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+        <div class="max-w-5xl mx-auto space-y-2">
             
-            <!-- Seletor de Falante Ativo (Visível no Modo Intérprete) -->
-            <div id="speaker-turn-selector" class="flex items-center gap-2 mb-2.5">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider hidden sm:inline">Quem fala agora:</span>
-                <button id="turn-btn-a" onclick="setActiveSpeaker('A')" class="flex-1 py-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center gap-2 transition">
-                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
-                    <span id="turn-label-a" class="truncate">Pessoa A (Português)</span>
-                </button>
-                <button id="turn-btn-b" onclick="setActiveSpeaker('B')" class="flex-1 py-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/70 flex items-center justify-center gap-2 transition">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    <span id="turn-label-b" class="truncate">Pessoa B (Inglês)</span>
-                </button>
-            </div>
-
-            <!-- Barra de Input + Microfone + Enviar -->
-            <form id="chat-form" onsubmit="handleFormSubmit(event)" class="flex items-end gap-2">
-                <!-- Botão de Microfone (Reconhecimento de Voz) -->
-                <div class="relative shrink-0">
-                    <button type="button" id="mic-btn" onclick="toggleVoiceRecognition()" title="Falar pelo Microfone" class="relative z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-600 border border-slate-200 flex items-center justify-center transition-all shadow-sm">
-                        <i id="mic-icon" class="fa-solid fa-microphone text-lg"></i>
+            <!-- Botões Dedicados de Fala & Idioma Ativo (Idioma A vs Idioma B) -->
+            <div class="grid grid-cols-2 gap-2">
+                <!-- Botão Falar/Selecionar Idioma A -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-select-a" onclick="selectInputLanguage('A')" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 flex items-center justify-center gap-1.5 transition truncate">
+                        <span id="flag-btn-a">🇧🇷</span>
+                        <span id="name-btn-a" class="truncate">Português</span>
+                    </button>
+                    <button type="button" id="mic-btn-a" onclick="toggleVoiceInput('A')" title="Falar no Microfone (Idioma A)" class="relative w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-sm transition shrink-0">
+                        <i id="mic-icon-a" class="fa-solid fa-microphone text-sm relative z-10"></i>
                     </button>
                 </div>
 
-                <!-- Campo de Texto -->
+                <!-- Botão Falar/Selecionar Idioma B -->
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="btn-select-b" onclick="selectInputLanguage('B')" class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-transparent bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5 transition truncate">
+                        <span id="flag-btn-b">🇺🇸</span>
+                        <span id="name-btn-b" class="truncate">Inglês</span>
+                    </button>
+                    <button type="button" id="mic-btn-b" onclick="toggleVoiceInput('B')" title="Falar no Microfone (Idioma B)" class="relative w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm transition shrink-0">
+                        <i id="mic-icon-b" class="fa-solid fa-microphone text-sm relative z-10"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Texto e Envio -->
+            <form id="chat-form" onsubmit="handleFormSubmit(event)" class="flex items-end gap-2">
                 <div class="flex-1 relative">
-                    <textarea id="message-input" rows="1" placeholder="Digite ou toque no microfone para falar em Português..." onkeydown="handleTextareaKeydown(event)" oninput="autoResizeTextarea(this)" class="w-full bg-slate-100 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-2xl py-2.5 sm:py-3 px-4 pr-10 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none max-h-32 transition leading-snug"></textarea>
-                    <span id="input-lang-badge" class="absolute right-3 bottom-2.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 pointer-events-none">
+                    <textarea id="message-input" rows="1" placeholder="Digite em Português ou toque no microfone acima..." onkeydown="handleInputKeydown(event)" oninput="autoResizeInput(this)" class="w-full bg-slate-100 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:border-indigo-500 rounded-2xl py-2.5 sm:py-3 pl-4 pr-12 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-none max-h-32 transition leading-snug"></textarea>
+                    <span id="active-lang-tag" class="absolute right-3 bottom-2.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 pointer-events-none">
                         PT
                     </span>
                 </div>
 
-                <!-- Botão Enviar -->
-                <button type="submit" id="send-btn" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center transition shadow-md shadow-indigo-200 shrink-0">
+                <button type="submit" id="send-btn" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center transition shadow-md shadow-indigo-500/20 shrink-0">
                     <i class="fa-solid fa-paper-plane text-base"></i>
                 </button>
             </form>
         </div>
     </footer>
 
-    <!-- Lógica JavaScript Completa -->
+    <!-- =====================================================================
+         MODAL DE CONFIGURAÇÕES AVANÇADAS
+    ====================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-indigo-600"></i> Configurações & IA
+                </h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Tom / Estilo da Tradução IA -->
+            <div>
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                    Estilo / Tom da Tradução & IA
+                </label>
+                <select id="setting-tone" onchange="saveSettingsFromModal()" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="natural">Natural / Cotidiano (Recomendado)</option>
+                    <option value="formal">Formal / Negócios & Profissional</option>
+                    <option value="slang">Gírias, Expressões & Coloquial</option>
+                    <option value="beginner">Simplificado para Iniciantes</option>
+                </select>
+            </div>
+
+            <!-- Controle Fino de Velocidade -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Velocidade Padrão da Voz
+                    </label>
+                    <span id="modal-speed-val" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">1.0x</span>
+                </div>
+                <input type="range" id="modal-speed-slider" min="0.5" max="1.75" step="0.05" value="1.0" oninput="setSpeechRate(this.value)" class="w-full accent-indigo-600 cursor-pointer">
+                <div class="flex justify-between text-[10px] text-slate-400 font-semibold mt-1">
+                    <span>0.5x (Lento)</span>
+                    <span>1.0x (Normal)</span>
+                    <span>1.75x (Rápido)</span>
+                </div>
+            </div>
+
+            <!-- Opções de Áudio -->
+            <div class="space-y-3 pt-1">
+                <label class="flex items-center justify-between cursor-pointer p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                    <div>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 block">Reprodução Automática (Auto-Play)</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Falar automaticamente a tradução/resposta ao receber</span>
+                    </div>
+                    <input type="checkbox" id="setting-autoplay" onchange="saveSettingsFromModal()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                    <div>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 block">Dicas Gramaticais e Culturais</span>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400">Exibir notas de pronúncia e contexto nos balões</span>
+                    </div>
+                    <input type="checkbox" id="setting-tips" onchange="saveSettingsFromModal()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
+                </label>
+            </div>
+
+            <!-- Chave API Gemini Opcional -->
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                    Chave API Google Gemini (Opcional)
+                </label>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+                    O app já funciona automaticamente. Caso deseje usar sua própria chave Gemini AI Studio, insira abaixo:
+                </p>
+                <div class="flex gap-2">
+                    <input type="password" id="setting-api-key" placeholder="AIzaSy..." class="flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="button" onclick="saveSettingsFromModal(); showToast('Configurações salvas!', 'success');" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                        Salvar
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button onclick="closeSettingsModal()" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition">
+                    Concluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE CONFIRMAÇÃO DE LIMPEZA (Substitui confirm())
+    ====================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h4 class="text-base font-extrabold text-slate-900 dark:text-white">Limpar toda a conversa?</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">O histórico salvo localmente será apagado permanentemente.</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 transition">
+                    Cancelar
+                </button>
+                <button onclick="executeClearChat()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition">
+                    Sim, Limpar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         LÓGICA JAVASCRIPT COMPLETA E RESILIENTE
+    ====================================================================== -->
     <script>
-        // ==========================================
-        // 1. CONFIGURAÇÃO DE IDIOMAS E ESTADO GLOBAL
-        // ==========================================
+        // 1. LISTA COMPLETA DE IDIOMAS SUPORTADOS
         const LANGUAGES = [
-            { code: 'pt-BR', short: 'PT', name: 'Português (Brasil)', flag: '🇧🇷' },
-            { code: 'en-US', short: 'EN', name: 'Inglês (EUA)', flag: '🇺🇸' },
-            { code: 'es-ES', short: 'ES', name: 'Espanhol', flag: '🇪🇸' },
-            { code: 'fr-FR', short: 'FR', name: 'Francês', flag: '🇫🇷' },
-            { code: 'de-DE', short: 'DE', name: 'Alemão', flag: '🇩🇪' },
-            { code: 'it-IT', short: 'IT', name: 'Italiano', flag: '🇮🇹' },
-            { code: 'ja-JP', short: 'JA', name: 'Japonês', flag: '🇯🇵' },
-            { code: 'ko-KR', short: 'KO', name: 'Coreano', flag: '🇰🇷' },
-            { code: 'zh-CN', short: 'ZH', name: 'Chinês (Mandarim)', flag: '🇨🇳' },
-            { code: 'ru-RU', short: 'RU', name: 'Russo', flag: '🇷🇺' },
-            { code: 'ar-SA', short: 'AR', name: 'Árabe', flag: '🇸🇦' }
+            { code: 'pt-BR', iso: 'pt', short: 'PT', name: 'Português', flag: '🇧🇷' },
+            { code: 'en-US', iso: 'en', short: 'EN', name: 'Inglês', flag: '🇺🇸' },
+            { code: 'es-ES', iso: 'es', short: 'ES', name: 'Espanhol', flag: '🇪🇸' },
+            { code: 'fr-FR', iso: 'fr', short: 'FR', name: 'Francês', flag: '🇫🇷' },
+            { code: 'de-DE', iso: 'de', short: 'DE', name: 'Alemão', flag: '🇩🇪' },
+            { code: 'it-IT', iso: 'it', short: 'IT', name: 'Italiano', flag: '🇮🇹' },
+            { code: 'ja-JP', iso: 'ja', short: 'JA', name: 'Japonês', flag: '🇯🇵' },
+            { code: 'ko-KR', iso: 'ko', short: 'KO', name: 'Coreano', flag: '🇰🇷' },
+            { code: 'zh-CN', iso: 'zh-CN', short: 'ZH', name: 'Mandarim', flag: '🇨🇳' },
+            { code: 'ru-RU', iso: 'ru', short: 'RU', name: 'Russo', flag: '🇷🇺' },
+            { code: 'ar-SA', iso: 'ar', short: 'AR', name: 'Árabe', flag: '🇸🇦' }
         ];
 
-        const state = {
-            mode: 'interpreter', // 'interpreter' (2 pessoas) ou 'tutor' (IA responde no idioma B + traduz pro A)
-            langA: 'pt-BR',
-            langB: 'en-US',
-            activeSpeaker: 'A', // 'A' ou 'B'
-            speechRate: 1.0,
-            isRecording: false,
-            isProcessing: false,
-            chatHistory: [] // Histórico para contexto da IA
+        const TONE_LABELS = {
+            natural: 'Natural',
+            formal: 'Formal',
+            slang: 'Coloquial / Gírias',
+            beginner: 'Iniciante'
         };
 
-        // API Key (Injetada automaticamente pelo ambiente em tempo de execução)
-        const apiKey = "";
+        // Chave injetada pelo ambiente (se disponível)
+        const ENV_API_KEY = "";
+
+        // Estado da Aplicação
+        const state = {
+            mode: 'tutor',           // 'tutor' | 'interpreter'
+            langA: 'pt-BR',
+            langB: 'en-US',
+            activeInputSlot: 'A',    // 'A' | 'B'
+            speechRate: 1.0,
+            autoPlay: true,
+            showTips: true,
+            tone: 'natural',
+            customApiKey: '',
+            darkMode: false,
+            isRecording: false,
+            recordingSlot: null,
+            isProcessing: false,
+            messages: []             // Array persistido no localStorage
+        };
 
         // Referências DOM
-        const selectLangA = document.getElementById('select-lang-a');
-        const selectLangB = document.getElementById('select-lang-b');
         const chatContainer = document.getElementById('chat-container');
         const emptyState = document.getElementById('empty-state');
         const messageInput = document.getElementById('message-input');
-        const loadingIndicator = document.getElementById('loading-indicator');
-        const loadingText = document.getElementById('loading-text');
+        const loadingBar = document.getElementById('loading-bar');
+        const loadingLabel = document.getElementById('loading-label');
 
-        // ==========================================
-        // 2. INICIALIZAÇÃO E INTERFACE
-        // ==========================================
+        // =====================================================================
+        // 2. INICIALIZAÇÃO & PERSISTÊNCIA (LOCALSTORAGE)
+        // =====================================================================
         function initApp() {
+            loadStateFromStorage();
             populateLanguageSelects();
-            updateUIForModeAndSpeaker();
-            
-            // Pré-carregar vozes do navegador
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.getVoices();
-                window.speechSynthesis.onvoiceschanged = () => {
-                    window.speechSynthesis.getVoices();
-                };
+            applyTheme();
+            setSpeechRate(state.speechRate, false);
+            updateAutoPlayUI();
+            updateModeAndInputUI();
+            renderSavedMessages();
+            initSpeechSynthesis();
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const saved = localStorage.getItem('bilingual_ai_chat_v2');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    Object.assign(state, {
+                        mode: parsed.mode || 'tutor',
+                        langA: parsed.langA || 'pt-BR',
+                        langB: parsed.langB || 'en-US',
+                        activeInputSlot: parsed.activeInputSlot || 'A',
+                        speechRate: parsed.speechRate || 1.0,
+                        autoPlay: parsed.autoPlay !== undefined ? parsed.autoPlay : true,
+                        showTips: parsed.showTips !== undefined ? parsed.showTips : true,
+                        tone: parsed.tone || 'natural',
+                        customApiKey: parsed.customApiKey || '',
+                        darkMode: !!parsed.darkMode,
+                        messages: Array.isArray(parsed.messages) ? parsed.messages : []
+                    });
+                }
+            } catch (e) {
+                console.warn('Erro ao carregar storage:', e);
             }
         }
 
-        function populateLanguageSelects() {
-            selectLangA.innerHTML = '';
-            selectLangB.innerHTML = '';
-
-            LANGUAGES.forEach(lang => {
-                const optA = new Option(`${lang.flag} ${lang.name}`, lang.code);
-                const optB = new Option(`${lang.flag} ${lang.name}`, lang.code);
-                selectLangA.add(optA);
-                selectLangB.add(optB);
-            });
-
-            selectLangA.value = state.langA;
-            selectLangB.value = state.langB;
+        function saveStateToStorage() {
+            try {
+                const toSave = {
+                    mode: state.mode,
+                    langA: state.langA,
+                    langB: state.langB,
+                    activeInputSlot: state.activeInputSlot,
+                    speechRate: state.speechRate,
+                    autoPlay: state.autoPlay,
+                    showTips: state.showTips,
+                    tone: state.tone,
+                    customApiKey: state.customApiKey,
+                    darkMode: state.darkMode,
+                    messages: state.messages.slice(-50) // Mantém últimas 50 interações
+                };
+                localStorage.setItem('bilingual_ai_chat_v2', JSON.stringify(toSave));
+            } catch (e) {
+                console.warn('Erro ao salvar storage:', e);
+            }
         }
 
-        function getLangObj(code) {
+        function getLang(code) {
             return LANGUAGES.find(l => l.code === code) || LANGUAGES[0];
         }
 
+        function populateLanguageSelects() {
+            const selA = document.getElementById('select-lang-a');
+            const selB = document.getElementById('select-lang-b');
+            selA.innerHTML = '';
+            selB.innerHTML = '';
+
+            LANGUAGES.forEach(l => {
+                selA.add(new Option(`${l.flag} ${l.name}`, l.code));
+                selB.add(new Option(`${l.flag} ${l.name}`, l.code));
+            });
+
+            selA.value = state.langA;
+            selB.value = state.langB;
+        }
+
+        // =====================================================================
+        // 3. CONTROLES DE INTERFACE, MODOS E TEMA
+        // =====================================================================
         function handleLanguageChange() {
-            state.langA = selectLangA.value;
-            state.langB = selectLangB.value;
-            
-            if (state.isRecording) {
-                stopVoiceRecognition();
-            }
-            updateUIForModeAndSpeaker();
+            state.langA = document.getElementById('select-lang-a').value;
+            state.langB = document.getElementById('select-lang-b').value;
+            if (state.isRecording) stopVoiceInput();
+            updateModeAndInputUI();
+            saveStateToStorage();
         }
 
         function swapLanguages() {
-            const temp = state.langA;
+            const tmp = state.langA;
             state.langA = state.langB;
-            state.langB = temp;
-
-            selectLangA.value = state.langA;
-            selectLangB.value = state.langB;
-
-            if (state.isRecording) stopVoiceRecognition();
-            updateUIForModeAndSpeaker();
+            state.langB = tmp;
+            document.getElementById('select-lang-a').value = state.langA;
+            document.getElementById('select-lang-b').value = state.langB;
+            if (state.isRecording) stopVoiceInput();
+            updateModeAndInputUI();
+            saveStateToStorage();
             showToast('Idiomas invertidos!', 'info');
         }
 
-        function setAppMode(newMode) {
-            state.mode = newMode;
-            if (newMode === 'tutor') {
-                state.activeSpeaker = 'A'; // No modo tutor, o usuário sempre fala no Idioma A
-            }
-            updateUIForModeAndSpeaker();
+        function setAppMode(mode) {
+            state.mode = mode;
+            updateModeAndInputUI();
+            saveStateToStorage();
         }
 
-        function setActiveSpeaker(speaker) {
-            if (state.mode === 'tutor') return;
-            state.activeSpeaker = speaker;
-            if (state.isRecording) stopVoiceRecognition();
-            updateUIForModeAndSpeaker();
+        function selectInputLanguage(slot) {
+            state.activeInputSlot = slot;
+            updateModeAndInputUI();
+            saveStateToStorage();
+            messageInput.focus();
         }
 
-        function updateUIForModeAndSpeaker() {
-            const langAObj = getLangObj(state.langA);
-            const langBObj = getLangObj(state.langB);
+        function updateModeAndInputUI() {
+            const langA = getLang(state.langA);
+            const langB = getLang(state.langB);
 
-            const btnInterpreter = document.getElementById('mode-interpreter');
-            const btnTutor = document.getElementById('mode-tutor');
-            const modeBanner = document.getElementById('mode-banner');
-            const modeBannerText = document.getElementById('mode-banner-text');
-            const turnSelector = document.getElementById('speaker-turn-selector');
-            const labelLangA = document.getElementById('label-lang-a');
-            const labelLangB = document.getElementById('label-lang-b');
+            const btnTutor = document.getElementById('btn-mode-tutor');
+            const btnInterp = document.getElementById('btn-mode-interpreter');
+            const subbar = document.getElementById('mode-subbar');
+            const desc = document.getElementById('mode-description');
+            const toneBadge = document.getElementById('tone-badge');
 
-            // Atualiza botões de modo
-            if (state.mode === 'interpreter') {
-                btnInterpreter.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-sm";
-                btnTutor.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900";
-                
-                modeBanner.className = "bg-indigo-600 text-white text-xs py-1.5 px-4 text-center font-medium shadow-inner shrink-0 transition-colors";
-                modeBannerText.textContent = "Modo Intérprete: Alterne entre Pessoa A e Pessoa B. Cada fala gera o balão original e o balão traduzido.";
-                
-                turnSelector.classList.remove('hidden');
-                labelLangA.textContent = "Idioma A (Pessoa 1)";
-                labelLangB.textContent = "Idioma B (Pessoa 2)";
+            toneBadge.textContent = `Tom: ${TONE_LABELS[state.tone] || 'Natural'}`;
+
+            if (state.mode === 'tutor') {
+                btnTutor.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm";
+                btnInterp.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+                subbar.className = "bg-indigo-600 dark:bg-indigo-950 text-white text-[11px] sm:text-xs py-1.5 px-4 flex items-center justify-between gap-2 shrink-0";
+                desc.innerHTML = `<i class="fa-solid fa-robot mr-1"></i> Tutor IA: Fale em <b>${langA.name}</b> ou <b>${langB.name}</b>. A IA responde no outro idioma com tradução.`;
             } else {
-                btnTutor.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 bg-white text-violet-600 shadow-sm";
-                btnInterpreter.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900";
-                
-                modeBanner.className = "bg-violet-600 text-white text-xs py-1.5 px-4 text-center font-medium shadow-inner shrink-0 transition-colors";
-                modeBannerText.textContent = `Modo Tutor IA: Você fala em ${langAObj.name}, a IA responde em ${langBObj.name} e mostra a tradução em ${langAObj.name}.`;
-                
-                turnSelector.classList.add('hidden');
-                labelLangA.textContent = "Seu Idioma Nativo";
-                labelLangB.textContent = "Idioma da IA (Prática)";
+                btnInterp.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-sm";
+                btnTutor.className = "flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+                subbar.className = "bg-emerald-600 dark:bg-emerald-950 text-white text-[11px] sm:text-xs py-1.5 px-4 flex items-center justify-between gap-2 shrink-0";
+                desc.innerHTML = `<i class="fa-solid fa-people-arrows mr-1"></i> Intérprete: Toque no microfone de <b>${langA.name}</b> ou <b>${langB.name}</b> para tradução instantânea.`;
             }
 
-            // Atualiza labels dos botões de turno
-            document.getElementById('turn-label-a').textContent = `Pessoa A (${langAObj.name})`;
-            document.getElementById('turn-label-b').textContent = `Pessoa B (${langBObj.name})`;
+            // Atualiza botões inferiores A e B
+            document.getElementById('flag-btn-a').textContent = langA.flag;
+            document.getElementById('name-btn-a').textContent = langA.name;
+            document.getElementById('flag-btn-b').textContent = langB.flag;
+            document.getElementById('name-btn-b').textContent = langB.name;
 
-            const turnBtnA = document.getElementById('turn-btn-a');
-            const turnBtnB = document.getElementById('turn-btn-b');
-            const inputBadge = document.getElementById('input-lang-badge');
+            const btnSelA = document.getElementById('btn-select-a');
+            const btnSelB = document.getElementById('btn-select-b');
+            const activeTag = document.getElementById('active-lang-tag');
             const sendBtn = document.getElementById('send-btn');
 
-            if (state.activeSpeaker === 'A') {
-                turnBtnA.className = "flex-1 py-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-indigo-600 bg-indigo-50 text-indigo-700 flex items-center justify-center gap-2 transition";
-                turnBtnB.className = "flex-1 py-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/70 flex items-center justify-center gap-2 transition";
-                
-                messageInput.placeholder = `Fale ou digite em ${langAObj.name}...`;
-                inputBadge.textContent = langAObj.short;
-                inputBadge.className = "absolute right-3 bottom-2.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 pointer-events-none";
-                sendBtn.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center transition shadow-md shadow-indigo-200 shrink-0";
+            if (state.activeInputSlot === 'A') {
+                btnSelA.className = "flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-indigo-600 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 flex items-center justify-center gap-1.5 transition truncate";
+                btnSelB.className = "flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-transparent bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5 transition truncate";
+                messageInput.placeholder = `Digite em ${langA.name} ou use os microfones acima...`;
+                activeTag.textContent = langA.short;
+                activeTag.className = "absolute right-3 bottom-2.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 pointer-events-none";
+                sendBtn.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center transition shadow-md shadow-indigo-500/20 shrink-0";
             } else {
-                turnBtnB.className = "flex-1 py-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 flex items-center justify-center gap-2 transition";
-                turnBtnA.className = "flex-1 py-1.5 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-transparent bg-slate-100 text-slate-600 hover:bg-slate-200/70 flex items-center justify-center gap-2 transition";
-                
-                messageInput.placeholder = `Fale ou digite em ${langBObj.name}...`;
-                inputBadge.textContent = langBObj.short;
-                inputBadge.className = "absolute right-3 bottom-2.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 pointer-events-none";
-                sendBtn.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center transition shadow-md shadow-emerald-200 shrink-0";
+                btnSelB.className = "flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5 transition truncate";
+                btnSelA.className = "flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-bold border-2 border-transparent bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700 flex items-center justify-center gap-1.5 transition truncate";
+                messageInput.placeholder = `Digite em ${langB.name} ou use os microfones acima...`;
+                activeTag.textContent = langB.short;
+                activeTag.className = "absolute right-3 bottom-2.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 pointer-events-none";
+                sendBtn.className = "w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white flex items-center justify-center transition shadow-md shadow-emerald-500/20 shrink-0";
             }
         }
 
-        function toggleAudioDrawer() {
-            const drawer = document.getElementById('audio-drawer');
-            drawer.classList.toggle('hidden');
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            applyTheme();
+            saveStateToStorage();
         }
 
-        function updateSpeechRate(val) {
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (state.darkMode) {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-amber-400 text-sm';
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon text-sm';
+            }
+        }
+
+        // =====================================================================
+        // 4. SISTEMA DE ÁUDIO (TTS) SEM BUGS E CONTROLE DE VELOCIDADE
+        // =====================================================================
+        let availableVoices = [];
+        let activeAudioBtn = null;
+        let chromeKeepAliveTimer = null;
+
+        function initSpeechSynthesis() {
+            if (!('speechSynthesis' in window)) return;
+            const loadVoices = () => {
+                availableVoices = window.speechSynthesis.getVoices();
+            };
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function setSpeechRate(val, notify = false) {
             const rate = parseFloat(val);
             state.speechRate = rate;
-            
-            document.getElementById('speech-rate-slider').value = rate;
-            document.getElementById('header-speed-badge').textContent = `${rate.toFixed(rate % 1 === 0 ? 1 : 2)}x`;
-            
-            let label = `${rate}x`;
-            if (rate === 0.5) label += ' (Muito Lento)';
-            else if (rate === 0.75) label += ' (Lento / Estudo)';
-            else if (rate === 1.0) label += ' (Normal)';
-            else if (rate === 1.25) label += ' (Rápido)';
-            else if (rate >= 1.5) label += ' (Muito Rápido)';
-            
-            document.getElementById('speed-display').textContent = label;
 
-            // Destaca botão preset correspondente
-            document.querySelectorAll('.speed-preset').forEach(btn => {
-                if (parseFloat(btn.dataset.rate) === rate) {
-                    btn.className = "speed-preset flex-1 py-1 text-[11px] font-bold rounded-lg border border-indigo-500 bg-indigo-50 text-indigo-700";
+            // Atualiza pills do cabeçalho
+            document.querySelectorAll('.speed-pill').forEach(btn => {
+                const btnRate = parseFloat(btn.dataset.rate);
+                if (Math.abs(btnRate - rate) < 0.01) {
+                    btn.className = "speed-pill px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm transition";
                 } else {
-                    btn.className = "speed-preset flex-1 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 text-slate-600";
+                    btn.className = "speed-pill px-2 py-0.5 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
                 }
             });
+
+            // Atualiza slider do modal
+            const modalSlider = document.getElementById('modal-speed-slider');
+            const modalVal = document.getElementById('modal-speed-val');
+            if (modalSlider) modalSlider.value = rate;
+            if (modalVal) modalVal.textContent = `${rate.toFixed(2).replace(/\.00$/, '.0')}x`;
+
+            saveStateToStorage();
+            if (notify) showToast(`Velocidade da voz: ${rate}x`, 'info');
         }
 
-        // ==========================================
-        // 3. RECONHECIMENTO DE VOZ (SPEECH-TO-TEXT)
-        // ==========================================
-        let recognition = null;
+        function toggleAutoPlay() {
+            state.autoPlay = !state.autoPlay;
+            updateAutoPlayUI();
+            saveStateToStorage();
+            showToast(state.autoPlay ? 'Auto-Voz ativado' : 'Auto-Voz desativado', 'info');
+        }
 
-        function toggleVoiceRecognition() {
-            if (state.isRecording) {
-                stopVoiceRecognition();
+        function updateAutoPlayUI() {
+            const btn = document.getElementById('btn-quick-autoplay');
+            const icon = document.getElementById('icon-quick-autoplay');
+            if (state.autoPlay) {
+                btn.className = "px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/70 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300";
+                icon.className = "fa-solid fa-volume-high";
             } else {
-                startVoiceRecognition();
+                btn.className = "px-2.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400";
+                icon.className = "fa-solid fa-volume-xmark";
             }
         }
 
-        function startVoiceRecognition() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                showToast('Seu navegador não suporta reconhecimento de voz nativo. Use o teclado.', 'error');
+        function speakText(text, langCode, btnEl = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Seu navegador não suporta síntese de voz.', 'error');
                 return;
             }
 
-            // Para qualquer fala em andamento antes de ouvir
+            // Se clicar no botão que já está tocando, para o áudio
+            if (window.speechSynthesis.speaking && btnEl && activeAudioBtn === btnEl) {
+                stopSpeaking();
+                return;
+            }
+
             stopSpeaking();
 
+            if (!text || !text.trim()) return;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = langCode;
+            utterance.rate = state.speechRate;
+            utterance.pitch = 1.0;
+
+            // Seleção inteligente da melhor voz nativa disponível
+            if (availableVoices.length === 0) {
+                availableVoices = window.speechSynthesis.getVoices();
+            }
+            const baseLang = langCode.split('-')[0].toLowerCase();
+            const exactMatch = availableVoices.find(v => v.lang.toLowerCase() === langCode.toLowerCase() && !v.name.includes('eSpeak'));
+            const langMatch = availableVoices.find(v => v.lang.toLowerCase().startsWith(baseLang));
+            if (exactMatch) utterance.voice = exactMatch;
+            else if (langMatch) utterance.voice = langMatch;
+
+            // Visual de ondas sonoras no botão ativo
+            if (btnEl) {
+                activeAudioBtn = btnEl;
+                btnEl.classList.add('ring-2', 'ring-indigo-400', 'scale-105');
+                const eq = btnEl.querySelector('.eq-bars');
+                const icon = btnEl.querySelector('.speaker-icon');
+                if (eq) eq.classList.remove('hidden');
+                if (icon) icon.classList.add('hidden');
+            }
+
+            // Workaround para bug do Chrome que pausa textos longos após 15s
+            chromeKeepAliveTimer = setInterval(() => {
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.pause();
+                    window.speechSynthesis.resume();
+                } else {
+                    clearInterval(chromeKeepAliveTimer);
+                }
+            }, 10000);
+
+            utterance.onend = () => {
+                clearInterval(chromeKeepAliveTimer);
+                resetActiveAudioButton();
+            };
+
+            utterance.onerror = () => {
+                clearInterval(chromeKeepAliveTimer);
+                resetActiveAudioButton();
+            };
+
+            // Pequeno delay após cancel() evita falha silenciosa no Chrome
+            setTimeout(() => {
+                window.speechSynthesis.speak(utterance);
+            }, 40);
+        }
+
+        function stopSpeaking() {
+            clearInterval(chromeKeepAliveTimer);
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            resetActiveAudioButton();
+        }
+
+        function resetActiveAudioButton() {
+            if (activeAudioBtn) {
+                activeAudioBtn.classList.remove('ring-2', 'ring-indigo-400', 'scale-105');
+                const eq = activeAudioBtn.querySelector('.eq-bars');
+                const icon = activeAudioBtn.querySelector('.speaker-icon');
+                if (eq) eq.classList.add('hidden');
+                if (icon) icon.classList.remove('hidden');
+                activeAudioBtn = null;
+            }
+        }
+
+        // =====================================================================
+        // 5. RECONHECIMENTO DE VOZ (STT) DEDICADO POR IDIOMA
+        // =====================================================================
+        let recognition = null;
+
+        function toggleVoiceInput(slot) {
+            if (state.isRecording) {
+                const wasSameSlot = state.recordingSlot === slot;
+                stopVoiceInput();
+                if (wasSameSlot) return;
+            }
+            selectInputLanguage(slot);
+            startVoiceInput(slot);
+        }
+
+        function startVoiceInput(slot) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Reconhecimento de voz não suportado neste navegador. Digite sua mensagem.', 'error');
+                return;
+            }
+
+            stopSpeaking();
+
+            const langObj = getLang(slot === 'A' ? state.langA : state.langB);
             recognition = new SpeechRecognition();
-            const currentLangCode = state.activeSpeaker === 'A' ? state.langA : state.langB;
-            recognition.lang = currentLangCode;
+            recognition.lang = langObj.code;
             recognition.interimResults = true;
             recognition.continuous = false;
 
-            const micBtn = document.getElementById('mic-btn');
-            const micIcon = document.getElementById('mic-icon');
+            const micBtn = document.getElementById(slot === 'A' ? 'mic-btn-a' : 'mic-btn-b');
+            const micIcon = document.getElementById(slot === 'A' ? 'mic-icon-a' : 'mic-icon-b');
 
             recognition.onstart = () => {
                 state.isRecording = true;
-                micBtn.classList.add('recording-pulse', 'bg-rose-500', 'text-white', 'border-rose-600');
-                micBtn.classList.remove('bg-slate-100', 'text-slate-700');
-                micIcon.className = 'fa-solid fa-stop text-lg';
-                showToast(`Ouvindo em ${getLangObj(currentLangCode).name}...`, 'info');
+                state.recordingSlot = slot;
+                micBtn.classList.add('mic-recording', '!bg-rose-600');
+                micIcon.className = 'fa-solid fa-stop text-sm relative z-10';
+                showToast(`Ouvindo em ${langObj.name}... Fale agora!`, 'info');
             };
 
             recognition.onresult = (event) => {
@@ -530,472 +843,595 @@
                     transcript += event.results[i][0].transcript;
                 }
                 messageInput.value = transcript;
-                autoResizeTextarea(messageInput);
+                autoResizeInput(messageInput);
             };
 
             recognition.onerror = (event) => {
-                console.warn('Speech recognition error:', event.error);
                 if (event.error === 'not-allowed') {
-                    showToast('Permissão de microfone negada pelo navegador.', 'error');
+                    showToast('Permissão de microfone bloqueada. Ative nas configurações do navegador.', 'error');
+                } else if (event.error === 'no-speech') {
+                    showToast('Nenhuma fala detectada. Tente novamente.', 'info');
                 } else if (event.error !== 'aborted') {
-                    showToast('Não foi possível captar o áudio. Tente novamente.', 'error');
+                    showToast('Erro ao captar voz. Tente novamente.', 'error');
                 }
-                resetMicUI();
+                resetMicButtons();
             };
 
             recognition.onend = () => {
-                const finalText = messageInput.value.trim();
-                resetMicUI();
-                // Envia automaticamente se captou texto válido
-                if (finalText.length > 0 && !state.isProcessing) {
-                    processUserMessage(finalText);
+                const capturedText = messageInput.value.trim();
+                resetMicButtons();
+                if (capturedText.length > 0 && !state.isProcessing) {
+                    processMessage(capturedText, slot);
                 }
             };
 
             try {
                 recognition.start();
-            } catch (e) {
-                resetMicUI();
+            } catch (err) {
+                resetMicButtons();
             }
         }
 
-        function stopVoiceRecognition() {
-            if (recognition && state.isRecording) {
-                recognition.stop();
+        function stopVoiceInput() {
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
             }
-            resetMicUI();
+            resetMicButtons();
         }
 
-        function resetMicUI() {
+        function resetMicButtons() {
             state.isRecording = false;
-            const micBtn = document.getElementById('mic-btn');
-            const micIcon = document.getElementById('mic-icon');
-            micBtn.classList.remove('recording-pulse', 'bg-rose-500', 'text-white', 'border-rose-600');
-            micBtn.classList.add('bg-slate-100', 'text-slate-700');
-            micIcon.className = 'fa-solid fa-microphone text-lg';
+            state.recordingSlot = null;
+            ['a', 'b'].forEach(s => {
+                const btn = document.getElementById(`mic-btn-${s}`);
+                const icon = document.getElementById(`mic-icon-${s}`);
+                btn.classList.remove('mic-recording', '!bg-rose-600');
+                icon.className = 'fa-solid fa-microphone text-sm relative z-10';
+            });
         }
 
-        // ==========================================
-        // 4. SÍNTESE DE VOZ (TEXT-TO-SPEECH COM VELOCIDADE)
-        // ==========================================
-        let currentSpeakingBtn = null;
-
-        function speakText(text, langCode, btnElement = null) {
-            if (!('speechSynthesis' in window)) {
-                showToast('Síntese de voz não suportada neste navegador.', 'error');
-                return;
-            }
-
-            // Se clicar no mesmo botão que já está falando, para o áudio
-            if (window.speechSynthesis.speaking && currentSpeakingBtn === btnElement) {
-                stopSpeaking();
-                return;
-            }
-
-            stopSpeaking();
-
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = langCode;
-            utterance.rate = state.speechRate;
-            utterance.pitch = 1.0;
-
-            // Tenta encontrar a melhor voz nativa para o idioma
-            const voices = window.speechSynthesis.getVoices();
-            if (voices.length > 0) {
-                // Procura correspondência exata (ex: pt-BR) ou prefixo (ex: pt)
-                const exactVoice = voices.find(v => v.lang.toLowerCase() === langCode.toLowerCase());
-                const prefixVoice = voices.find(v => v.lang.toLowerCase().startsWith(langCode.split('-')[0].toLowerCase()));
-                if (exactVoice) utterance.voice = exactVoice;
-                else if (prefixVoice) utterance.voice = prefixVoice;
-            }
-
-            if (btnElement) {
-                currentSpeakingBtn = btnElement;
-                btnElement.classList.add('ring-2', 'ring-indigo-400', 'bg-indigo-100', 'text-indigo-700');
-                const icon = btnElement.querySelector('i');
-                if (icon) icon.className = 'fa-solid fa-volume-high animate-pulse';
-            }
-
-            utterance.onend = () => {
-                resetSpeakingBtnUI();
-            };
-
-            utterance.onerror = () => {
-                resetSpeakingBtnUI();
-            };
-
-            window.speechSynthesis.speak(utterance);
+        // =====================================================================
+        // 6. MOTOR DE IA (GEMINI 2.5 FLASH + FALLBACK INTELIGENTE MYMEMORY)
+        // =====================================================================
+        function getActiveApiKey() {
+            return (state.customApiKey && state.customApiKey.trim()) || ENV_API_KEY;
         }
 
-        function stopSpeaking() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            resetSpeakingBtnUI();
-        }
+        async function callGeminiAPI(payload) {
+            const key = getActiveApiKey();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
 
-        function resetSpeakingBtnUI() {
-            if (currentSpeakingBtn) {
-                currentSpeakingBtn.classList.remove('ring-2', 'ring-indigo-400', 'bg-indigo-100', 'text-indigo-700');
-                const icon = currentSpeakingBtn.querySelector('i');
-                if (icon) icon.className = 'fa-solid fa-volume-high';
-                currentSpeakingBtn = null;
-            }
-        }
-
-        // ==========================================
-        // 5. MOTOR DE TRADUÇÃO E CONVERSAÇÃO (GEMINI API)
-        // ==========================================
-        async function callGeminiWithRetry(payload, maxRetries = 3) {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            
-            for (let attempt = 0; attempt < maxRetries; attempt++) {
+            for (let attempt = 0; attempt < 2; attempt++) {
                 try {
-                    const response = await fetch(apiUrl, {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+                    const response = await fetch(url, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
                     });
 
+                    clearTimeout(timeoutId);
+
                     if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
+                        throw new Error(`Status ${response.status}`);
                     }
 
-                    const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) throw new Error("Resposta vazia da API");
-                    
-                    return JSON.parse(text);
+                    const data = await response.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error('Empty response');
+
+                    return JSON.parse(rawText);
                 } catch (err) {
-                    if (attempt === maxRetries - 1) throw err;
-                    // Exponential backoff: 1s, 2s, 4s
-                    await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
+                    if (attempt === 1) throw err;
+                    await new Promise(r => setTimeout(r, 800));
                 }
             }
         }
 
-        async function processUserMessage(text) {
+        // Fallback público gratuito (MyMemory Translation API) para garantir 100% de funcionamento sem chave
+        async function fallbackTranslateText(text, sourceLangObj, targetLangObj) {
+            try {
+                const pair = `${sourceLangObj.iso}|${targetLangObj.iso}`;
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(pair)}`);
+                const json = await res.json();
+                if (json?.responseData?.translatedText) {
+                    return json.responseData.translatedText;
+                }
+            } catch (e) {
+                console.warn('Fallback API error:', e);
+            }
+            return `[${targetLangObj.short}] ${text}`;
+        }
+
+        function generateLocalTutorReply(userText, targetLangObj) {
+            const replies = {
+                'en': "That's a great point! Tell me more about it so we can keep practicing.",
+                'pt': "Que interessante! Conte-me mais sobre isso para continuarmos praticando.",
+                'es': "¡Qué interesante! Cuéntame más sobre eso para seguir practicando.",
+                'fr': "C'est très intéressant ! Racontez-moi en plus pour continuer à pratiquer.",
+                'de': "Das ist sehr interessant! Erzähl mir mehr davon, damit wir weiter üben können.",
+                'it': "È molto interessante! Raccontami di più così continuiamo a praticare.",
+                'ja': "とても興味深いですね！練習を続けるために、もっと詳しく教えてください。",
+                'ko': "정말 흥미롭네요! 계속 연습할 수 있도록 더 자세히 이야기해 주세요.",
+                'zh-CN': "这很有趣！多告诉我一些，这样我们可以继续练习。",
+                'ru': "Это очень интересно! Расскажите мне подробнее, чтобы мы могли продолжить практику.",
+                'ar': "هذا مثير للاهتمام حقًا! أخبرني المزيد عن ذلك حتى نتمكن من مواصلة التدرب."
+            };
+            return replies[targetLangObj.iso] || replies['en'];
+        }
+
+        async function processMessage(text, slot = state.activeInputSlot) {
             if (!text || state.isProcessing) return;
 
             state.isProcessing = true;
             messageInput.value = '';
-            autoResizeTextarea(messageInput);
-            if (emptyState) emptyState.classList.add('hidden');
+            autoResizeInput(messageInput);
+            emptyState.classList.add('hidden');
 
-            const isSpeakerA = state.activeSpeaker === 'A';
-            const sourceLangCode = isSpeakerA ? state.langA : state.langB;
-            const targetLangCode = isSpeakerA ? state.langB : state.langA;
-            
-            const sourceLang = getLangObj(sourceLangCode);
-            const targetLang = getLangObj(targetLangCode);
+            // Define idioma de origem e destino com base no botão/microfone usado
+            const isSlotA = slot === 'A';
+            const sourceLang = getLang(isSlotA ? state.langA : state.langB);
+            const targetLang = getLang(isSlotA ? state.langB : state.langA);
 
-            // Exibe indicador de carregamento
-            loadingIndicator.classList.remove('hidden');
-            loadingText.textContent = state.mode === 'interpreter' 
-                ? `Traduzindo de ${sourceLang.name} para ${targetLang.name}...`
-                : `IA respondendo em ${targetLang.name} e traduzindo...`;
+            loadingBar.classList.remove('hidden');
+            loadingLabel.textContent = state.mode === 'tutor'
+                ? `IA traduzindo e respondendo em ${targetLang.name}...`
+                : `Traduzindo de ${sourceLang.name} para ${targetLang.name}...`;
             scrollToBottom();
+
+            const toneInstructions = {
+                natural: 'Use linguagem natural, fluida e cotidiana usada por falantes nativos.',
+                formal: 'Use linguagem formal, polida e adequada para ambientes profissionais ou de negócios.',
+                slang: 'Use expressões idiomáticas modernas, gírias naturais e tom bem descontraído.',
+                beginner: 'Use vocabulário simples, claro e frases fáceis de entender para estudantes iniciantes.'
+            };
 
             try {
                 if (state.mode === 'interpreter') {
-                    // MODO INTÉRPRETE: Traduz diretamente do idioma falado para o idioma destino
-                    const systemInstruction = `Você é um intérprete simultâneo profissional e altamente preciso.
-Traduza o texto fornecido de "${sourceLang.name}" (${sourceLang.code}) para "${targetLang.name}" (${targetLang.code}).
-Preserve o tom, gírias, emoção e contexto natural da conversa. Não adicione explicações extras, apenas a tradução fiel e natural, além de uma breve nota cultural/gramatical apenas se houver uma expressão idiomática muito específica.`;
+                    // =========================================================
+                    // MODO 2: INTÉRPRETE SIMULTÂNEO (PESSOA A ↔ PESSOA B)
+                    // =========================================================
+                    let resultData = null;
 
-                    const payload = {
-                        contents: [{ parts: [{ text: text }] }],
-                        systemInstruction: { parts: [{ text: systemInstruction }] },
-                        generationConfig: {
-                            responseMimeType: "application/json",
-                            responseSchema: {
-                                type: "OBJECT",
-                                properties: {
-                                    translatedText: { type: "STRING" },
-                                    phoneticOrTip: { type: "STRING", description: "Opcional: dica rápida de pronúncia ou contexto idiomático em português, ou string vazia se não necessário." }
-                                },
-                                required: ["translatedText"]
+                    try {
+                        const sysPrompt = `Você é um intérprete simultâneo especialista.
+Traduza fielmente a frase do usuário de "${sourceLang.name}" (${sourceLang.code}) para "${targetLang.name}" (${targetLang.code}).
+${toneInstructions[state.tone]}
+Retorne JSON estrito.`;
+
+                        const payload = {
+                            contents: [{ parts: [{ text }] }],
+                            systemInstruction: { parts: [{ text: sysPrompt }] },
+                            generationConfig: {
+                                responseMimeType: "application/json",
+                                responseSchema: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        translatedText: { type: "STRING" },
+                                        tip: { type: "STRING", description: "Nota rápida de pronúncia ou expressão cultural em português (ou vazio)." }
+                                    },
+                                    required: ["translatedText"]
+                                }
                             }
-                        }
+                        };
+
+                        resultData = await callGeminiAPI(payload);
+                        updateEngineBadge(true);
+                    } catch (apiErr) {
+                        // Fallback automático sem falhas
+                        const fallbackTrans = await fallbackTranslateText(text, sourceLang, targetLang);
+                        resultData = {
+                            translatedText: fallbackTrans,
+                            tip: ''
+                        };
+                        updateEngineBadge(false);
+                    }
+
+                    const msgRecord = {
+                        id: Date.now(),
+                        type: 'interpreter',
+                        slot,
+                        sourceLangCode: sourceLang.code,
+                        targetLangCode: targetLang.code,
+                        originalText: text,
+                        translatedText: resultData.translatedText,
+                        tip: resultData.tip || ''
                     };
 
-                    const data = await callGeminiWithRetry(payload);
+                    state.messages.push(msgRecord);
+                    saveStateToStorage();
+                    renderMessageItem(msgRecord);
 
-                    // Renderiza o par de balões (Original + Tradução)
-                    renderInterpreterTurn({
-                        speaker: state.activeSpeaker,
-                        originalText: text,
-                        originalLang: sourceLang,
-                        translatedText: data.translatedText,
-                        targetLang: targetLang,
-                        tip: data.phoneticOrTip
-                    });
-
-                    // Auto-play na tradução se ativado
-                    if (document.getElementById('autoplay-toggle').checked) {
-                        setTimeout(() => speakText(data.translatedText, targetLang.code), 250);
+                    if (state.autoPlay) {
+                        speakText(msgRecord.translatedText, targetLang.code);
                     }
 
                 } else {
-                    // MODO TUTOR IA: Usuário fala no Idioma A -> IA responde naturalmente no Idioma B + Tradução no Idioma A
-                    const recentContext = state.chatHistory.slice(-6).map(m => `${m.role}: ${m.text}`).join('\n');
-                    
-                    const systemInstruction = `Você é um parceiro de conversação bilíngue amigável e natural.
-O usuário está falando com você em "${sourceLang.name}" (${sourceLang.code}).
-1. Responda de forma natural, engajante e conversacional no idioma "${targetLang.name}" (${targetLang.code}) (campo aiReplyTargetLang).
-2. Forneça também a tradução exata da sua resposta de volta para "${sourceLang.name}" (${sourceLang.code}) para que o usuário entenda perfeitamente o que você disse (campo aiReplyNativeTranslation).
-3. Se o usuário cometeu algum erro ou se houver uma forma mais natural de dizer o que ele falou, adicione uma dica amigável em "${sourceLang.name}" (campo learningTip, ou vazio).
+                    // =========================================================
+                    // MODO 1: TUTOR IA BILÍNGUE (RESPOSTA CONTEXTUAL + TRADUÇÃO)
+                    // =========================================================
+                    let tutorData = null;
 
-Contexto recente da conversa:
-${recentContext}`;
-
-                    const payload = {
-                        contents: [{ parts: [{ text: text }] }],
-                        systemInstruction: { parts: [{ text: systemInstruction }] },
-                        generationConfig: {
-                            responseMimeType: "application/json",
-                            responseSchema: {
-                                type: "OBJECT",
-                                properties: {
-                                    userTranslatedToTarget: { type: "STRING", description: "Como a frase do usuário fica no idioma alvo" },
-                                    aiReplyTargetLang: { type: "STRING", description: "Resposta natural da IA no idioma alvo" },
-                                    aiReplyNativeTranslation: { type: "STRING", description: "Tradução da resposta da IA para o idioma nativo do usuário" },
-                                    learningTip: { type: "STRING", description: "Dica breve de vocabulário ou vazio" }
-                                },
-                                required: ["userTranslatedToTarget", "aiReplyTargetLang", "aiReplyNativeTranslation"]
+                    try {
+                        const historyContext = state.messages.slice(-6).map(m => {
+                            if (m.type === 'tutor') {
+                                return `Usuário (${getLang(m.sourceLangCode).name}): ${m.userOriginal}\nIA (${getLang(m.targetLangCode).name}): ${m.aiReplyTarget}`;
                             }
-                        }
+                            return `${getLang(m.sourceLangCode).name}: ${m.originalText}`;
+                        }).join('\n');
+
+                        const sysPrompt = `Você é um Tutor e Parceiro de Conversação Bilíngue inteligente, empático e natural.
+O usuário acabou de enviar uma mensagem em "${sourceLang.name}" (${sourceLang.code}).
+Sua tarefa:
+1. "userTranslated": Traduza exatamente o que o usuário disse para "${targetLang.name}" (${targetLang.code}).
+2. "aiReplyTarget": Responda de forma natural, envolvente e contextual à conversa no idioma "${targetLang.name}" (${targetLang.code}) (fazendo perguntas ou continuando o assunto).
+3. "aiReplyTranslated": Traduza fielmente a sua resposta ("aiReplyTarget") de volta para "${sourceLang.name}" (${sourceLang.code}) para que o usuário compreenda 100% do significado.
+4. "tip": Uma dica breve e útil em português sobre vocabulário, gramática ou pronúncia relacionada à frase (ou string vazia).
+${toneInstructions[state.tone]}
+
+Histórico recente:
+${historyContext}`;
+
+                        const payload = {
+                            contents: [{ parts: [{ text }] }],
+                            systemInstruction: { parts: [{ text: sysPrompt }] },
+                            generationConfig: {
+                                responseMimeType: "application/json",
+                                responseSchema: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        userTranslated: { type: "STRING" },
+                                        aiReplyTarget: { type: "STRING" },
+                                        aiReplyTranslated: { type: "STRING" },
+                                        tip: { type: "STRING" }
+                                    },
+                                    required: ["userTranslated", "aiReplyTarget", "aiReplyTranslated"]
+                                }
+                            }
+                        };
+
+                        tutorData = await callGeminiAPI(payload);
+                        updateEngineBadge(true);
+                    } catch (apiErr) {
+                        // Fallback inteligente caso a API falhe ou esteja offline
+                        const userTrans = await fallbackTranslateText(text, sourceLang, targetLang);
+                        const localReplyTarget = generateLocalTutorReply(text, targetLang);
+                        const localReplyNative = await fallbackTranslateText(localReplyTarget, targetLang, sourceLang);
+                        tutorData = {
+                            userTranslated: userTrans,
+                            aiReplyTarget: localReplyTarget,
+                            aiReplyTranslated: localReplyNative,
+                            tip: 'Modo de tradução rápida ativo. Adicione uma chave Gemini em Opções para conversas livres ilimitadas.'
+                        };
+                        updateEngineBadge(false);
+                    }
+
+                    const msgRecord = {
+                        id: Date.now(),
+                        type: 'tutor',
+                        slot,
+                        sourceLangCode: sourceLang.code,
+                        targetLangCode: targetLang.code,
+                        userOriginal: text,
+                        userTranslated: tutorData.userTranslated,
+                        aiReplyTarget: tutorData.aiReplyTarget,
+                        aiReplyTranslated: tutorData.aiReplyTranslated,
+                        tip: tutorData.tip || ''
                     };
 
-                    const data = await callGeminiWithRetry(payload);
+                    state.messages.push(msgRecord);
+                    saveStateToStorage();
+                    renderMessageItem(msgRecord);
 
-                    state.chatHistory.push({ role: 'User', text: text });
-                    state.chatHistory.push({ role: 'AI', text: data.aiReplyTargetLang });
-
-                    // Renderiza a mensagem do usuário + resposta pareada da IA
-                    renderTutorTurn({
-                        userText: text,
-                        userTranslated: data.userTranslatedToTarget,
-                        sourceLang: sourceLang,
-                        targetLang: targetLang,
-                        aiReplyTarget: data.aiReplyTargetLang,
-                        aiReplyNative: data.aiReplyNativeTranslation,
-                        tip: data.learningTip
-                    });
-
-                    // Auto-play na resposta da IA no idioma alvo
-                    if (document.getElementById('autoplay-toggle').checked) {
-                        setTimeout(() => speakText(data.aiReplyTargetLang, targetLang.code), 250);
+                    if (state.autoPlay) {
+                        speakText(msgRecord.aiReplyTarget, targetLang.code);
                     }
                 }
-
-            } catch (error) {
-                console.error("Erro na API:", error);
-                showToast('Falha ao conectar com o tradutor. Verifique sua conexão e tente novamente.', 'error');
             } finally {
                 state.isProcessing = false;
-                loadingIndicator.classList.add('hidden');
+                loadingBar.classList.add('hidden');
                 scrollToBottom();
             }
         }
 
-        // ==========================================
-        // 6. RENDERIZAÇÃO DOS BALÕES DE CONVERSA
-        // ==========================================
-        function renderInterpreterTurn({ speaker, originalText, originalLang, translatedText, targetLang, tip }) {
-            const isA = speaker === 'A';
-            const wrapper = document.createElement('div');
-            wrapper.className = `flex flex-col ${isA ? 'items-start' : 'items-end'} animate-fade-in`;
+        function updateEngineBadge(isGemini) {
+            const badge = document.getElementById('engine-badge');
+            if (isGemini) {
+                badge.textContent = 'Gemini IA';
+                badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800';
+            } else {
+                badge.textContent = 'Tradutor Padrão';
+                badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800';
+            }
+        }
 
-            const safeOrig = escapeHtml(originalText);
-            const safeTrans = escapeHtml(translatedText);
-            const safeTip = tip ? escapeHtml(tip) : '';
+        // =====================================================================
+        // 7. RENDERIZAÇÃO DE BALÕES DUPLOS (ORIGINAL + TRADUÇÃO)
+        // =====================================================================
+        function renderSavedMessages() {
+            if (state.messages.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+            state.messages.forEach(msg => renderMessageItem(msg));
+            scrollToBottom();
+        }
 
-            // Cores distintas para Pessoa A (Indigo) vs Pessoa B (Emerald)
-            const origBubbleStyle = isA 
-                ? 'bg-indigo-600 text-white rounded-tl-sm' 
-                : 'bg-emerald-600 text-white rounded-tr-sm';
-            
-            const transBubbleStyle = isA
-                ? 'bg-white border-l-4 border-l-emerald-500 border border-slate-200 text-slate-800 rounded-tl-sm'
-                : 'bg-white border-r-4 border-r-indigo-500 border border-slate-200 text-slate-800 rounded-tr-sm';
+        function createAudioButtonHTML(text, langCode, label, variant = 'indigo') {
+            const styles = {
+                indigo: 'bg-indigo-100/90 hover:bg-indigo-200 dark:bg-indigo-900/60 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-200 border-indigo-200 dark:border-indigo-700',
+                emerald: 'bg-emerald-100/90 hover:bg-emerald-200 dark:bg-emerald-900/60 dark:hover:bg-emerald-800 text-emerald-700 dark:text-emerald-200 border-emerald-200 dark:border-emerald-700',
+                white: 'bg-white/20 hover:bg-white/30 text-white border-white/25',
+                slate: 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+            };
 
-            wrapper.innerHTML = `
-                <div class="max-w-[92%] sm:max-w-[78%] flex flex-col gap-1.5">
-                    <!-- Identificador do Falante -->
-                    <div class="flex items-center gap-1.5 px-1 ${isA ? 'justify-start' : 'justify-end'}">
-                        <span class="text-[11px] font-bold text-slate-500">
-                            ${isA ? 'Pessoa A' : 'Pessoa B'} • ${originalLang.flag} ${originalLang.name}
-                        </span>
-                    </div>
-
-                    <!-- Balão 1: Texto Original Falado -->
-                    <div class="${origBubbleStyle} p-3.5 rounded-2xl shadow-sm relative group">
-                        <p class="text-sm sm:text-base leading-relaxed font-medium break-words">${safeOrig}</p>
-                        <div class="flex items-center justify-end gap-2 mt-2 pt-1.5 border-t border-white/15">
-                            <button onclick="copyToClipboard('${escapeJsString(originalText)}')" title="Copiar original" class="text-xs text-white/80 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10 transition">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                            <button onclick="speakText('${escapeJsString(originalText)}', '${originalLang.code}', this)" class="text-xs bg-white/20 hover:bg-white/30 text-white font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-volume-high"></i>
-                                <span>Ouvir (${originalLang.short})</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Balão 2: Tradução Pareada no Outro Idioma -->
-                    <div class="${transBubbleStyle} p-3.5 rounded-2xl shadow-md relative">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider ${isA ? 'text-emerald-600' : 'text-indigo-600'} flex items-center gap-1">
-                                <i class="fa-solid fa-arrow-turn-up fa-rotate-90 text-[10px]"></i>
-                                Tradução • ${targetLang.flag} ${targetLang.name}
-                            </span>
-                        </div>
-                        <p class="text-base sm:text-lg font-semibold text-slate-900 leading-snug break-words">${safeTrans}</p>
-                        
-                        ${safeTip ? `
-                            <div class="mt-2 text-xs bg-amber-50 text-amber-800 border border-amber-200/80 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5">
-                                <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
-                                <span>${safeTip}</span>
-                            </div>
-                        ` : ''}
-
-                        <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100">
-                            <span class="text-[10px] text-slate-400 font-medium">Velocidade: ${state.speechRate}x</span>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="copyToClipboard('${escapeJsString(translatedText)}')" title="Copiar tradução" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100 transition">
-                                    <i class="fa-regular fa-copy"></i>
-                                </button>
-                                <button onclick="speakText('${escapeJsString(translatedText)}', '${targetLang.code}', this)" class="text-xs ${isA ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'} border font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow-sm">
-                                    <i class="fa-solid fa-volume-high"></i>
-                                    <span>Ouvir Tradução</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            return `
+                <button type="button" onclick="speakText('${escapeJs(text)}', '${langCode}', this)" class="${styles[variant]} border text-xs font-bold px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1.5 transition-all shadow-xs shrink-0">
+                    <i class="fa-solid fa-volume-high speaker-icon"></i>
+                    <span class="eq-bars eq-animate hidden items-end gap-0.5 h-3.5">
+                        <span></span><span></span><span></span>
+                    </span>
+                    <span>${label}</span>
+                </button>
             `;
+        }
+
+        function renderMessageItem(msg) {
+            const sourceLang = getLang(msg.sourceLangCode);
+            const targetLang = getLang(msg.targetLangCode);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'msg-animate';
+
+            if (msg.type === 'interpreter') {
+                // BALÃO DUPLO DO MODO INTÉRPRETE (Pessoa A à esquerda, Pessoa B à direita)
+                const isA = msg.slot === 'A';
+                wrapper.className += ` flex flex-col ${isA ? 'items-start' : 'items-end'}`;
+
+                const headerColor = isA ? 'bg-indigo-600 text-white' : 'bg-emerald-600 text-white';
+                const borderAccent = isA ? 'border-l-4 border-l-indigo-600' : 'border-r-4 border-r-emerald-600';
+
+                wrapper.innerHTML = `
+                    <div class="max-w-[94%] sm:max-w-[78%] w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${borderAccent} rounded-2xl shadow-md overflow-hidden">
+                        <!-- Parte 1: Texto Original -->
+                        <div class="${headerColor} p-3.5 sm:p-4">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-90">
+                                    ${sourceLang.flag} Original (${sourceLang.name})
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="copyText('${escapeJs(msg.originalText)}')" title="Copiar original" class="text-xs text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/15 transition">
+                                        <i class="fa-regular fa-copy"></i>
+                                    </button>
+                                    ${createAudioButtonHTML(msg.originalText, sourceLang.code, `Ouvir ${sourceLang.short}`, 'white')}
+                                </div>
+                            </div>
+                            <p class="text-sm sm:text-base font-medium leading-relaxed break-words">${escapeHtml(msg.originalText)}</p>
+                        </div>
+
+                        <!-- Parte 2: Tradução Pareada -->
+                        <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-900">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider ${isA ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}">
+                                    ${targetLang.flag} Tradução (${targetLang.name})
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="copyText('${escapeJs(msg.translatedText)}')" title="Copiar tradução" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                        <i class="fa-regular fa-copy"></i>
+                                    </button>
+                                    ${createAudioButtonHTML(msg.translatedText, targetLang.code, `Ouvir ${targetLang.short}`, isA ? 'emerald' : 'indigo')}
+                                </div>
+                            </div>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug break-words">${escapeHtml(msg.translatedText)}</p>
+
+                            ${(state.showTips && msg.tip) ? `
+                                <div class="mt-2.5 text-xs bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 rounded-xl px-3 py-2 flex items-start gap-2">
+                                    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                                    <span>${escapeHtml(msg.tip)}</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // =============================================================
+                // MODO 1: TUTOR IA BILÍNGUE (BALÃO DUPLO DO USUÁRIO + BALÃO DUPLO DA IA)
+                // =============================================================
+                wrapper.className += ' space-y-4';
+
+                wrapper.innerHTML = `
+                    <!-- 1. Balão Duplo do Usuário (Direita) -->
+                    <div class="flex flex-col items-end">
+                        <div class="max-w-[94%] sm:max-w-[78%] w-full bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900/80 rounded-2xl shadow-md overflow-hidden">
+                            <!-- Original do Usuário -->
+                            <div class="bg-indigo-600 text-white p-3.5 sm:p-4">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-100">
+                                        Você • ${sourceLang.flag} ${sourceLang.name}
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="copyText('${escapeJs(msg.userOriginal)}')" title="Copiar" class="text-xs text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/15">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+                                        ${createAudioButtonHTML(msg.userOriginal, sourceLang.code, `Ouvir ${sourceLang.short}`, 'white')}
+                                    </div>
+                                </div>
+                                <p class="text-sm sm:text-base font-medium leading-relaxed break-words">${escapeHtml(msg.userOriginal)}</p>
+                            </div>
+
+                            <!-- Tradução do que o Usuário Falou -->
+                            <div class="p-3 sm:px-4 bg-indigo-50/60 dark:bg-indigo-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
+                                        ${targetLang.flag} Como dizer em ${targetLang.name}:
+                                    </span>
+                                    <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 break-words mt-0.5">${escapeHtml(msg.userTranslated)}</p>
+                                </div>
+                                <div class="self-end sm:self-center shrink-0">
+                                    ${createAudioButtonHTML(msg.userTranslated, targetLang.code, `Ouvir ${targetLang.short}`, 'indigo')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Balão Duplo de Resposta da IA (Esquerda) -->
+                    <div class="flex flex-col items-start">
+                        <div class="max-w-[94%] sm:max-w-[78%] w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-emerald-500 rounded-2xl shadow-md overflow-hidden">
+                            <!-- Resposta da IA no Idioma Alvo -->
+                            <div class="p-3.5 sm:p-4">
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-robot"></i> Resposta IA • ${targetLang.flag} ${targetLang.name}
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="copyText('${escapeJs(msg.aiReplyTarget)}')" title="Copiar resposta" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+                                        ${createAudioButtonHTML(msg.aiReplyTarget, targetLang.code, `Ouvir ${targetLang.short}`, 'emerald')}
+                                    </div>
+                                </div>
+                                <p class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug break-words">${escapeHtml(msg.aiReplyTarget)}</p>
+                            </div>
+
+                            <!-- Significado Traduzido no Idioma de Origem -->
+                            <div class="p-3.5 sm:px-4 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-100 dark:border-slate-800">
+                                <div class="flex items-center justify-between gap-2 mb-1">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                        ${sourceLang.flag} Tradução em ${sourceLang.name}
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="copyText('${escapeJs(msg.aiReplyTranslated)}')" title="Copiar tradução" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+                                        ${createAudioButtonHTML(msg.aiReplyTranslated, sourceLang.code, `Ouvir ${sourceLang.short}`, 'slate')}
+                                    </div>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed break-words">${escapeHtml(msg.aiReplyTranslated)}</p>
+
+                                ${(state.showTips && msg.tip) ? `
+                                    <div class="mt-2.5 text-xs bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 rounded-xl px-3 py-2 flex items-start gap-2">
+                                        <i class="fa-solid fa-graduation-cap text-amber-500 mt-0.5 shrink-0"></i>
+                                        <span>${escapeHtml(msg.tip)}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
 
             chatContainer.appendChild(wrapper);
             scrollToBottom();
         }
 
-        function renderTutorTurn({ userText, userTranslated, sourceLang, targetLang, aiReplyTarget, aiReplyNative, tip }) {
-            const container = document.createElement('div');
-            container.className = "space-y-4";
-
-            // 1. Bloco do Usuário (Direita)
-            const userDiv = document.createElement('div');
-            userDiv.className = "flex flex-col items-end";
-            userDiv.innerHTML = `
-                <div class="max-w-[90%] sm:max-w-[75%] flex flex-col gap-1">
-                    <span class="text-[11px] font-bold text-slate-500 px-1 text-right">Você • ${sourceLang.flag} ${sourceLang.name}</span>
-                    <div class="bg-indigo-600 text-white p-3.5 rounded-2xl rounded-tr-sm shadow-sm">
-                        <p class="text-sm sm:text-base font-medium break-words">${escapeHtml(userText)}</p>
-                        <div class="mt-2 pt-2 border-t border-white/20 text-xs text-indigo-100 flex items-center justify-between gap-2">
-                            <span class="italic">"${escapeHtml(userTranslated)}"</span>
-                            <button onclick="speakText('${escapeJsString(userTranslated)}', '${targetLang.code}', this)" class="shrink-0 bg-white/20 hover:bg-white/30 text-white px-2 py-1 rounded-lg font-semibold flex items-center gap-1">
-                                <i class="fa-solid fa-volume-high"></i> ${targetLang.short}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            // 2. Bloco de Resposta da IA (Esquerda - Balão no Idioma Alvo + Balão Traduzido para o Nativo)
-            const aiDiv = document.createElement('div');
-            aiDiv.className = "flex flex-col items-start";
-            aiDiv.innerHTML = `
-                <div class="max-w-[92%] sm:max-w-[78%] flex flex-col gap-1.5">
-                    <span class="text-[11px] font-bold text-violet-600 px-1 flex items-center gap-1">
-                        <i class="fa-solid fa-robot"></i> Tutor IA • ${targetLang.flag} ${targetLang.name}
-                    </span>
-
-                    <!-- Balão Principal da IA no Idioma Alvo -->
-                    <div class="bg-white border border-violet-200 border-l-4 border-l-violet-600 p-3.5 rounded-2xl rounded-tl-sm shadow-md">
-                        <p class="text-base sm:text-lg font-semibold text-slate-900 leading-snug break-words">${escapeHtml(aiReplyTarget)}</p>
-                        <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100">
-                            <span class="text-[10px] font-bold uppercase text-violet-600">${targetLang.name}</span>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="copyToClipboard('${escapeJsString(aiReplyTarget)}')" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100">
-                                    <i class="fa-regular fa-copy"></i>
-                                </button>
-                                <button onclick="speakText('${escapeJsString(aiReplyTarget)}', '${targetLang.code}', this)" class="text-xs bg-violet-100 hover:bg-violet-200 text-violet-800 font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
-                                    <i class="fa-solid fa-volume-high"></i>
-                                    <span>Ouvir (${targetLang.short})</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Balão Pareado: Tradução no Idioma Nativo do Usuário -->
-                    <div class="bg-slate-50 border border-slate-200/90 p-3 rounded-2xl rounded-tl-sm shadow-sm">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                                ${sourceLang.flag} Significado em ${sourceLang.name}
-                            </span>
-                            <button onclick="speakText('${escapeJsString(aiReplyNative)}', '${sourceLang.code}', this)" class="text-[11px] text-slate-600 hover:text-indigo-600 font-semibold flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200">
-                                <i class="fa-solid fa-volume-high"></i> Ouvir
-                            </button>
-                        </div>
-                        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed break-words">${escapeHtml(aiReplyNative)}</p>
-                        
-                        ${tip ? `
-                            <div class="mt-2 text-xs bg-amber-50 text-amber-800 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5">
-                                <i class="fa-solid fa-graduation-cap text-amber-600 mt-0.5"></i>
-                                <span>${escapeHtml(tip)}</span>
-                            </div>
-                        ` : ''}
-                    </div>
-                </div>
-            `;
-
-            container.appendChild(userDiv);
-            container.appendChild(aiDiv);
-            chatContainer.appendChild(container);
-            scrollToBottom();
+        // =====================================================================
+        // 8. MODAIS, EXPORTAÇÃO E UTILITÁRIOS
+        // =====================================================================
+        function openSettingsModal() {
+            document.getElementById('setting-tone').value = state.tone;
+            document.getElementById('modal-speed-slider').value = state.speechRate;
+            document.getElementById('modal-speed-val').textContent = `${state.speechRate}x`;
+            document.getElementById('setting-autoplay').checked = state.autoPlay;
+            document.getElementById('setting-tips').checked = state.showTips;
+            document.getElementById('setting-api-key').value = state.customApiKey;
+            document.getElementById('settings-modal').classList.remove('hidden');
         }
 
-        // ==========================================
-        // 7. UTILITÁRIOS E EVENTOS DE FORMULÁRIO
-        // ==========================================
+        function closeSettingsModal() {
+            saveSettingsFromModal();
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function saveSettingsFromModal() {
+            state.tone = document.getElementById('setting-tone').value;
+            state.autoPlay = document.getElementById('setting-autoplay').checked;
+            state.showTips = document.getElementById('setting-tips').checked;
+            state.customApiKey = document.getElementById('setting-api-key').value.trim();
+            updateAutoPlayUI();
+            updateModeAndInputUI();
+            saveStateToStorage();
+        }
+
+        function confirmClearChat() {
+            if (state.messages.length === 0) {
+                showToast('O chat já está vazio.', 'info');
+                return;
+            }
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executeClearChat() {
+            stopSpeaking();
+            state.messages = [];
+            saveStateToStorage();
+            Array.from(chatContainer.children).forEach(el => {
+                if (el.id !== 'empty-state') el.remove();
+            });
+            emptyState.classList.remove('hidden');
+            closeConfirmModal();
+            showToast('Histórico limpo com sucesso!', 'success');
+        }
+
+        function exportConversation() {
+            if (state.messages.length === 0) {
+                showToast('Nenhuma conversa para exportar ainda.', 'info');
+                return;
+            }
+
+            let content = `=== BILINGUAL AI CHAT & TRANSLATOR ===\nData: ${new Date().toLocaleString()}\n\n`;
+            state.messages.forEach((m, idx) => {
+                const sL = getLang(m.sourceLangCode).name;
+                const tL = getLang(m.targetLangCode).name;
+                content += `--- Turno ${idx + 1} ---\n`;
+                if (m.type === 'interpreter') {
+                    content += `[Original - ${sL}]: ${m.originalText}\n`;
+                    content += `[Tradução - ${tL}]: ${m.translatedText}\n\n`;
+                } else {
+                    content += `[Você - ${sL}]: ${m.userOriginal}\n`;
+                    content += `[Tradução - ${tL}]: ${m.userTranslated}\n`;
+                    content += `[IA - ${tL}]: ${m.aiReplyTarget}\n`;
+                    content += `[Significado - ${sL}]: ${m.aiReplyTranslated}\n\n`;
+                }
+            });
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `conversa-bilingue-${new Date().toISOString().slice(0, 10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Conversa exportada (.txt)!', 'success');
+        }
+
         function handleFormSubmit(e) {
             e.preventDefault();
-            const text = messageInput.value.trim();
-            if (text) {
-                processUserMessage(text);
-            }
+            const txt = messageInput.value.trim();
+            if (txt) processMessage(txt, state.activeInputSlot);
         }
 
-        function handleTextareaKeydown(e) {
+        function handleInputKeydown(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 handleFormSubmit(e);
             }
         }
 
-        function autoResizeTextarea(el) {
+        function autoResizeInput(el) {
             el.style.height = 'auto';
             el.style.height = Math.min(el.scrollHeight, 128) + 'px';
         }
 
-        function sendQuickExample(text, speaker) {
-            setAppMode('interpreter');
-            setActiveSpeaker(speaker);
-            processUserMessage(text);
-        }
-
-        function clearChat() {
-            stopSpeaking();
-            state.chatHistory = [];
-            // Remove todos os filhos exceto emptyState
-            Array.from(chatContainer.children).forEach(child => {
-                if (child.id !== 'empty-state') {
-                    child.remove();
-                }
-            });
-            emptyState.classList.remove('hidden');
-            showToast('Histórico de conversa limpo.', 'info');
+        function sendSampleMessage(text, slot) {
+            selectInputLanguage(slot);
+            processMessage(text, slot);
         }
 
         function scrollToBottom() {
@@ -1004,60 +1440,55 @@ ${recentContext}`;
             });
         }
 
-        function copyToClipboard(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
+        function copyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
             try {
                 document.execCommand('copy');
                 showToast('Texto copiado!', 'success');
-            } catch (err) {
+            } catch (e) {
                 showToast('Não foi possível copiar.', 'error');
             }
-            document.body.removeChild(textarea);
+            document.body.removeChild(ta);
         }
 
-        function showToast(message, type = 'info') {
+        function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
+            const el = document.createElement('div');
+            const styles = {
                 info: 'bg-slate-800 text-white border-slate-700',
                 success: 'bg-emerald-600 text-white border-emerald-500',
                 error: 'bg-rose-600 text-white border-rose-500'
             };
-
             const icons = {
                 info: 'fa-circle-info',
-                success: 'fa-check-circle',
+                success: 'fa-circle-check',
                 error: 'fa-triangle-exclamation'
             };
-
-            toast.className = `${colors[type]} border px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-0 opacity-100`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${escapeHtml(message)}</span>`;
-            
-            container.appendChild(toast);
-
+            el.className = `${styles[type]} border px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+            el.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(el);
             setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
+                el.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => el.remove(), 300);
             }, 3000);
         }
 
         function escapeHtml(str) {
             if (!str) return '';
             return str
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
-        function escapeJsString(str) {
+        function escapeJs(str) {
             if (!str) return '';
             return str
                 .replace(/\\/g, '\\\\')
@@ -1067,7 +1498,6 @@ ${recentContext}`;
                 .replace(/\r/g, '');
         }
 
-        // Inicializa o app ao carregar a página
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
